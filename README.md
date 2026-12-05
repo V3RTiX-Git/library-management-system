@@ -85,3 +85,47 @@ Ensure a valid DATABASE_URL is configured in the local `.env` file before runnin
 Copy `.env.example` to `.env` and provide your own PostgreSQL connection string.
 
 Never commit real database credentials.
+
+## Week 2 API
+
+### Authentication
+
+- POST /auth/register
+- POST /auth/login
+
+Passwords are hashed using bcrypt. Authentication uses JWT bearer tokens.
+New users are assigned the PATRON role by default.
+
+### Books
+
+- GET /books
+- GET /books/:id
+- POST /books
+- PATCH /books/:id
+- DELETE /books/:id
+
+Book listing supports genre filtering, title/author search and pagination.
+Create, update and delete operations require a valid JWT belonging
+to a LIBRARIAN.
+
+### Genres
+
+- GET /genres
+- GET /genres/:id
+- POST /genres
+- PATCH /genres/:id
+- DELETE /genres/:id
+
+### Authorization
+
+JWT authentication is implemented using Passport.
+RolesGuard checks the authenticated user's role against required roles.
+
+### Validation
+
+Global ValidationPipe validates incoming DTOs, removes unexpected
+properties and rejects non-whitelisted input.
+
+### Postman
+
+The collection is available at docs/postman_collection.json.
