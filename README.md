@@ -129,3 +129,134 @@ properties and rejects non-whitelisted input.
 ### Postman
 
 The collection is available at docs/postman_collection.json.
+
+## Week 3: Library Catalog and Search
+
+### Overview
+
+Week 3 introduces a React-based frontend for the Library Management System, providing patrons with an interface to browse the library catalog, search for books, filter by genre, and view individual book details.
+
+The frontend communicates with the existing NestJS REST API developed in the previous weeks.
+
+### Technologies Used
+
+- React
+- Vite
+- JavaScript (JSX)
+- React Router DOM
+- CSS
+- Fetch API
+- NestJS REST API
+- PostgreSQL (via Prisma ORM)
+
+### Frontend Structure
+
+The frontend is located in the `client/` directory.
+
+```text
+client/
+├── .env
+├── index.html
+├── package.json
+└── src/
+    ├── main.jsx
+    ├── App.jsx
+    ├── index.css
+    ├── components/
+    │   ├── BookGrid.jsx
+    │   ├── BookCard.jsx
+    │   └── SearchBar.jsx
+    └── pages/
+        ├── HomePage.jsx
+        └── BookDetail.jsx
+```
+
+### Features Implemented
+
+**1. Library Catalog**
+
+- Displays books in a responsive grid layout.
+- Each book is presented using a reusable BookCard component.
+- Displays book titles, authors, genres, and availability.
+
+**2. Book Search**
+
+- Live search by book title or author.
+- Debounced search input using `useEffect` and `setTimeout`.
+- Clears previous timers to avoid unnecessary API requests.
+
+**3. Genre Filtering**
+
+- Retrieves available genres from the backend.
+- Allows patrons to filter books by genre.
+- Supports browsing the complete catalog through the All Genres option.
+
+**4. Book Details**
+
+- Individual book detail pages using React Router.
+- Dynamic routing through `/books/:id`.
+- Displays book information including ISBN, genre, publication year, and copy availability.
+
+**5. Application States**
+
+- Loading indicators while retrieving data.
+- Error messages when API requests fail.
+- Empty-state messages when no matching books are found.
+
+### Frontend and Backend Integration
+
+The React frontend communicates with the NestJS backend through HTTP requests.
+
+The backend URL is configured using the Vite environment variable:
+
+`VITE_API_URL=http://localhost:5173`
+
+The following API endpoints are consumed:
+
+| Method | Endpoint          | Purpose                          |
+| ------ | ----------------- | -------------------------------- |
+| GET    | `/books`          | Retrieve the book catalog        |
+| GET    | `/books?search=`  | Search books by title or author  |
+| GET    | `/books?genreId=` | Filter books by genre            |
+| GET    | `/books/:id`      | Retrieve individual book details |
+| GET    | `/genres`         | Retrieve available genres        |
+
+Search and genre filters can be combined in the same request.
+
+### Running the Application
+
+The backend and frontend run independently in separate terminals.
+
+**Backend:**
+
+```bash
+cd api
+npm install
+npm run start:dev
+```
+
+**Frontend:**
+
+```bash
+cd client
+npm install
+npm run dev
+```
+
+The frontend is available at:
+
+`http://localhost:5173`
+
+The backend API is available at:
+
+`http://localhost:3000`
+
+### Environment Configuration
+
+Create a `.env` file inside the `client/` directory:
+
+```env
+VITE_API_URL=http://localhost:5173
+```
+
+Do not commit environment files containing private credentials or connection strings.

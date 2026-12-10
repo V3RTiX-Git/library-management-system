@@ -56,16 +56,16 @@ export class BooksService {
         : {}),
     };
 
-    const [data, total] = await this.prisma.$transaction([
-      this.prisma.book.findMany({
-        where,
-        include: { genre: true },
-        orderBy: { title: 'asc' },
-        skip: (safePage - 1) * safeLimit,
-        take: safeLimit,
-      }),
-      this.prisma.book.count({ where }),
-    ]);
+    const [data, total] = await Promise.all([
+  this.prisma.book.findMany({
+    where,
+    skip: (safePage - 1) * safeLimit,
+    take: safeLimit,
+    include: { genre: true },
+  }),
+
+  this.prisma.book.count({ where }),
+]);
 
     return {
       data,
