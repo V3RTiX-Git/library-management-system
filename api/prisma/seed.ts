@@ -1,20 +1,43 @@
 
+import "dotenv/config";
 import { PrismaClient } from "@prisma/client";
+import { PrismaPg } from "@prisma/adapter-pg";
 
-const prisma = new PrismaClient();
+const adapter = new PrismaPg({
+  connectionString: process.env.DATABASE_URL!,
+});
+
+const prisma = new PrismaClient({
+  adapter,
+});
 
 async function main() {
   const genres = [
-    { name: "Fiction", description: "Literary and general fiction." },
-    { name: "Science Fiction", description: "Speculative and futuristic fiction." },
-    { name: "Fantasy", description: "Magical and imaginary worlds." },
-    { name: "Technology", description: "Computing, engineering and technology." },
+    {
+      name: "Fiction",
+      description: "Literary and general fiction.",
+    },
+    {
+      name: "Science Fiction",
+      description: "Speculative and futuristic fiction.",
+    },
+    {
+      name: "Fantasy",
+      description: "Magical and imaginary worlds.",
+    },
+    {
+      name: "Technology",
+      description: "Computing, engineering and technology.",
+    },
   ];
 
+  // Seed genres
   for (const genre of genres) {
     await prisma.genre.upsert({
       where: { name: genre.name },
-      update: { description: genre.description },
+      update: {
+        description: genre.description,
+      },
       create: genre,
     });
   }
@@ -45,6 +68,7 @@ async function main() {
     { title: "Introduction to Algorithms", author: "Thomas H. Cormen", isbn: "9780262046305", publishedYear: 2022, genre: "Technology" },
   ];
 
+  // Seed books
   for (const book of books) {
     const genre = await prisma.genre.findUnique({
       where: { name: book.genre },
@@ -67,13 +91,43 @@ async function main() {
     });
   }
 
-  console.log("Seed completed: 4 genres and 20 books.");
+  // Seed library spaces
+  const spaces = [
+    {
+      name: "Study Room 1",
+      description: "Quiet individual or group study space",
+      capacity: 4,
+    },
+    {
+      name: "Study Room 2",
+      description: "Small collaborative study space",
+      capacity: 6,
+    },
+    {
+      name: "Meeting Room",
+      description: "Meeting and discussion room",
+      capacity: 10,
+    },
+  ];
+
+  for (const space of spaces) {
+    await prisma.space.upsert({
+      where: { name: space.name },
+      update: {
+        description: space.description,
+        capacity: space.capacity,
+      },
+      create: space,
+    });
+  }
+
+  console.log("Seed completed: 4 genres, 20 books and 3 spaces.");
 }
 
 main()
   .catch((error) => {
-    console.error(error);
-    process.exit(1);
+    console.error("Seed failed:", error);
+    process.exitCode = 1;
   })
   .finally(async () => {
     await prisma.$disconnect();

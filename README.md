@@ -1,14 +1,16 @@
 # Library Management System
 
-A backend library management system built using NestJS, TypeScript, Prisma ORM and PostgreSQL.
+A full-stack library management system developed as part of the PLP Full Stack Development specialization. The project demonstrates a React client and NestJS REST API backed by PostgreSQL and Prisma, with authentication, role-based access, a reading list, borrowing requests, and study-space bookings.
 
 ## Technologies
 
-- Node.js
-- NestJS
-- TypeScript
-- PostgreSQL
-- Prisma ORM
+- **Frontend:** React, Vite, React Router
+- **Backend:** NestJS, TypeScript
+- **Database:** PostgreSQL
+- **ORM:** Prisma
+- **Authentication:** JWT / Passport
+- **Validation:** `class-validator`
+- **Testing:** Jest
 
 ## Project Structure
 
@@ -16,18 +18,85 @@ A backend library management system built using NestJS, TypeScript, Prisma ORM a
 library-management-system/
 ├── api/
 │   ├── prisma/
+│   │   ├── migrations/
 │   │   ├── schema.prisma
 │   │   └── seed.ts
 │   ├── src/
+│   │   ├── auth/
+│   │   │   ├── dto/
+│   │   │   ├── auth.controller.ts
+│   │   │   ├── auth.module.ts
+│   │   │   ├── auth.service.ts
+│   │   │   ├── jwt-auth.guard.ts
+│   │   │   ├── jwt.strategy.ts
+│   │   │   ├── roles.decorator.ts
+│   │   │   └── roles.guard.ts
+│   │   ├── books/
+│   │   ├── genres/
+│   │   ├── borrow-requests/
+│   │   │   ├── dto/
+│   │   │   │   ├── create-borrow-request.dto.ts
+│   │   │   │   └── update-borrow-status.dto.ts
+│   │   │   ├── borrow-requests.controller.ts
+│   │   │   ├── borrow-requests.module.ts
+│   │   │   └── borrow-requests.service.ts
+│   │   ├── bookings/
+│   │   │   ├── dto/
+│   │   │   │   └── create-booking.dto.ts
+│   │   │   ├── bookings.controller.ts
+│   │   │   ├── bookings.module.ts
+│   │   │   └── bookings.service.ts
+│   │   ├── spaces/
+│   │   │   ├── spaces.controller.ts
+│   │   │   ├── spaces.module.ts
+│   │   │   └── spaces.service.ts
+│   │   ├── common/
+│   │   │   └── fine-calculator.ts
 │   │   ├── prisma/
 │   │   │   ├── prisma.module.ts
 │   │   │   └── prisma.service.ts
 │   │   ├── app.module.ts
 │   │   └── main.ts
-│   ├── .env.example
-│   └── package.json
+│   ├── prisma.config.ts
+│   ├── package.json
+│   └── tsconfig.json
+├── client/
+│   ├── public/
+│   ├── src/
+│   │   ├── components/
+│   │   ├── context/
+│   │   │   └── ReadingListContext.jsx
+│   │   ├── pages/
+│   │   │   ├── HomePage.jsx
+│   │   │   ├── BookDetail.jsx
+│   │   │   ├── ReadingListPage.jsx
+│   │   │   ├── SpaceBookingPage.jsx
+│   │   │   ├── LoginPage.jsx
+│   │   │   └── RegisterPage.jsx
+│   │   ├── App.jsx
+│   │   ├── main.jsx
+│   │   └── ...
+│   ├── package.json
+│   └── vite.config.js
+├── .gitignore
 └── README.md
 ```
+
+> The tree documents the principal files and feature areas; exact supporting files (styles, guards, DTOs, tests and configuration) may vary with the implementation.
+
+## Features
+
+### Catalog and genres
+
+- Browse and view book details.
+- Organize books by genre.
+- Backend REST endpoints for books and genres.
+
+### Authentication and authorization
+
+- User registration and login.
+- JWT-protected API routes.
+- Role-based authorization for librarian-only operations.
 
 ## Database Models
 
@@ -260,3 +329,100 @@ VITE_API_URL=http://localhost:5173
 ```
 
 Do not commit environment files containing private credentials or connection strings.
+
+### Week 4 — Client state and user workflows
+
+- React Context and reducer-based reading-list state.
+- Reading list persisted in browser `localStorage`.
+- Add/remove books and clear the saved list.
+- Login and registration forms with JWT handling.
+- Protected client routes.
+- Space-booking form with client-side validation for date and time.
+- Booking form was initially a client-side workflow; Week 5 connects it to the API.
+
+### Week 5 — Borrowing and space-booking API integration
+
+- Prisma models and database migration for borrow requests, spaces and bookings, including lifecycle statuses and relationships.
+- Borrow-request API for patrons and librarian review/status management.
+- Availability validation and inventory adjustment when a request is approved/returned (as implemented in the service).
+- Fine calculation for overdue returns, with unit tests for on-time and late return scenarios.
+- Space listing endpoint for populating the booking form.
+- Booking creation endpoint with validation and overlap/conflict checking for the selected space and time window.
+- User-specific and librarian-accessible request/booking views, protected by JWT and role guards.
+- Client reading-list borrowing action submits a borrow request to the API.
+- Space-booking form submits bookings to the API and displays success/error feedback.
+
+## API Feature Routes
+
+The routes below reflect the intended feature surface; verify exact route decorators in the controllers if your local implementation differs.
+
+| Method  | Route                         | Purpose                    | Access        |
+| ------- | ----------------------------- | -------------------------- | ------------- |
+| `POST`  | `/auth/register`              | Register an account        | Public        |
+| `POST`  | `/auth/login`                 | Log in and obtain JWT      | Public        |
+| `GET`   | `/books`                      | Browse catalog             | As configured |
+| `GET`   | `/genres`                     | Browse genres              | As configured |
+| `POST`  | `/borrow-requests`            | Submit a borrow request    | Authenticated |
+| `GET`   | `/borrow-requests/mine`       | View own borrow requests   | Authenticated |
+| `GET`   | `/borrow-requests`            | List all borrow requests   | Librarian     |
+| `PATCH` | `/borrow-requests/:id/status` | Update request/loan status | Librarian     |
+| `GET`   | `/spaces`                     | List bookable spaces       | As configured |
+| `POST`  | `/bookings`                   | Create a space booking     | Authenticated |
+| `GET`   | `/bookings/mine`              | View own bookings          | Authenticated |
+| `GET`   | `/bookings`                   | View all bookings          | Librarian     |
+
+## Local Development
+
+### Prerequisites
+
+- Node.js and npm
+- PostgreSQL database
+- Environment variables configured for the API and client
+
+### Backend
+
+```bash
+cd api
+npm install
+```
+
+Configure `DATABASE_URL` in the API environment and apply migrations:
+
+```bash
+npx prisma migrate dev
+npx prisma generate
+npm run db:seed
+npm run start:dev
+```
+
+If your project uses a different configured seed script, run the matching command from `api/package.json`. Do not commit real secrets or `.env` files.
+
+### Frontend
+
+In a second terminal:
+
+```bash
+cd client
+npm install
+npm run dev
+```
+
+Set `VITE_API_URL` to the backend base URL (for local development, commonly `http://localhost:3000`).
+
+## Validation and Testing
+
+From `api/`:
+
+```bash
+npx tsc --noEmit
+npm test
+```
+
+Run the tests configured in the project; the fine-calculator unit tests should cover no-late-days/on-time returns and positive late-day fines.
+
+## Notes
+
+- A user must be authenticated to submit borrowing requests or bookings.
+- Librarian-only endpoints require a valid JWT and the librarian role.
+- Ensure seed data creates the spaces and catalog records expected by the frontend.
+- Do not expose database credentials, JWT secrets, or other environment secrets in source control.
