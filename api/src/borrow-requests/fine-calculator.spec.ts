@@ -3,16 +3,52 @@ import { calculateFine } from "./fine-calculator";
 
 describe("calculateFine", () => {
   it("returns zero for an on-time return", () => {
-    const dueDate = new Date("2026-12-10T00:00:00");
-    const returnDate = new Date("2026-12-10T00:00:00");
-
-    expect(calculateFine(dueDate, returnDate, 5)).toBe(0);
+    expect(
+      calculateFine(
+        new Date("2026-12-10T00:00:00Z"),
+        new Date("2026-12-10T00:00:00Z"),
+        5,
+      ),
+    ).toBe(0);
   });
 
-  it("calculates a fine for a late return", () => {
-    const dueDate = new Date("2026-12-10T00:00:00");
-    const returnDate = new Date("2026-12-13T00:00:00");
+  it("returns zero when returned before due date", () => {
+    expect(
+      calculateFine(
+        new Date("2026-12-10T00:00:00Z"),
+        new Date("2026-12-08T00:00:00Z"),
+        5,
+      ),
+    ).toBe(0);
+  });
 
-    expect(calculateFine(dueDate, returnDate, 5)).toBe(15);
+  it("calculates the accumulated late fee", () => {
+    expect(
+      calculateFine(
+        new Date("2026-12-10T00:00:00Z"),
+        new Date("2026-12-13T00:00:00Z"),
+        5,
+      ),
+    ).toBe(15);
+  });
+
+  it("rejects a negative fine rate", () => {
+    expect(() =>
+      calculateFine(
+        new Date("2026-12-10"),
+        new Date("2026-12-13"),
+        -5,
+      ),
+    ).toThrow("Fine rate cannot be negative");
+  });
+
+  it("rounds fine amounts to two decimal places", () => {
+    expect(
+      calculateFine(
+        new Date("2026-12-10"),
+        new Date("2026-12-12"),
+        2.555,
+      ),
+    ).toBe(5.11);
   });
 });

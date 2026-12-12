@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import BookGrid from '../components/BookGrid';
 import SearchBar from '../components/SearchBar';
 
-const API_URL = import.meta.env.VITE_API_URL;
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3000";
 
 function HomePage() {
   const [genres, setGenres] = useState([]);

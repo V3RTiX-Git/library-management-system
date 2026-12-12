@@ -1,12 +1,5 @@
-
-import {
-  createContext,
-  useContext,
-  useEffect,
-  useReducer,
-} from "react";
-
-const ReadingListContext = createContext(null);
+import { useEffect, useReducer } from "react";
+import { ReadingListContext } from "./ReadingListStore";
 
 const STORAGE_KEY = "library-reading-list";
 
@@ -19,17 +12,13 @@ function getInitialReadingList() {
   }
 }
 
-const initialState = {
-  books: getInitialReadingList(),
-};
-
 function readingListReducer(state, action) {
   switch (action.type) {
     case "ADD_BOOK": {
       const book = action.payload;
 
       const alreadyExists = state.books.some(
-        (item) => item.id === book.id
+        (item) => item.id === book.id,
       );
 
       if (alreadyExists) {
@@ -46,7 +35,7 @@ function readingListReducer(state, action) {
       return {
         ...state,
         books: state.books.filter(
-          (book) => book.id !== action.payload
+          (book) => book.id !== action.payload,
         ),
       };
 
@@ -64,13 +53,16 @@ function readingListReducer(state, action) {
 export function ReadingListProvider({ children }) {
   const [state, dispatch] = useReducer(
     readingListReducer,
-    initialState
+    undefined,
+    () => ({
+      books: getInitialReadingList(),
+    }),
   );
 
   useEffect(() => {
     localStorage.setItem(
       STORAGE_KEY,
-      JSON.stringify(state.books)
+      JSON.stringify(state.books),
     );
   }, [state.books]);
 
@@ -106,16 +98,4 @@ export function ReadingListProvider({ children }) {
       {children}
     </ReadingListContext.Provider>
   );
-}
-
-export function useReadingList() {
-  const context = useContext(ReadingListContext);
-
-  if (!context) {
-    throw new Error(
-      "useReadingList must be used within ReadingListProvider"
-    );
-  }
-
-  return context;
 }

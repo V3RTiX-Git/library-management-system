@@ -1,4 +1,3 @@
-
 import {
   BadRequestException,
   ConflictException,
@@ -20,25 +19,29 @@ export class BookingsService {
       );
     }
 
-    const date = new Date(`${dto.date.slice(0, 10)}T00:00:00.000Z`);
-
-    if (Number.isNaN(date.getTime())) {
-      throw new BadRequestException("Invalid booking date.");
-    }
+    const dateString = dto.date.slice(0, 10);
+    const date = new Date(`${dateString}T00:00:00.000Z`);
 
     const startTime = new Date(
-      `${dto.date.slice(0, 10)}T${dto.startTime}:00.000Z`,
+      `${dateString}T${dto.startTime}:00.000Z`,
     );
 
     const endTime = new Date(
-      `${dto.date.slice(0, 10)}T${dto.endTime}:00.000Z`,
+      `${dateString}T${dto.endTime}:00.000Z`,
     );
 
     if (
+      Number.isNaN(date.getTime()) ||
       Number.isNaN(startTime.getTime()) ||
       Number.isNaN(endTime.getTime())
     ) {
-      throw new BadRequestException("Invalid booking time.");
+      throw new BadRequestException("Invalid booking date or time.");
+    }
+
+    if (dateString < new Date().toISOString().slice(0, 10)) {
+      throw new BadRequestException(
+        "Bookings cannot be made for past dates.",
+      );
     }
 
     const space = await this.prisma.space.findUnique({
@@ -49,7 +52,7 @@ export class BookingsService {
       throw new NotFoundException("Library space not found.");
     }
 
-    const existingBooking = await this.prisma.booking.findFirst({
+    const conflict = await this.prisma.booking.findFirst({
       where: {
         spaceId: dto.spaceId,
         date,
@@ -61,7 +64,7 @@ export class BookingsService {
       },
     });
 
-    if (existingBooking) {
+    if (conflict) {
       throw new ConflictException(
         "This space is already booked for the selected time.",
       );
@@ -76,9 +79,7 @@ export class BookingsService {
         endTime,
         status: BookingStatus.PENDING,
       },
-      include: {
-        space: true,
-      },
+      include: { space: true },
     });
   }
 
@@ -103,6 +104,63 @@ export class BookingsService {
       where: { userId },
       include: { space: true },
       orderBy: [{ date: "asc" }, { startTime: "asc" }],
+    });
+  }
+
+  async updateStatus(id: number, status: BookingStatus) {
+    const booking = await this.prisma.booking.findUnique({
+      where: { id },
+    });
+
+    if (!booking) {
+      throw new NotFoundException("Booking not found.");
+    }
+
+    const allowedStatuses: BookingStatus[] = [
+  BookingStatus.CONFIRMED,
+  BookingStatus.CANCELLED,
+];
+
+const allowed =
+  booking.status === BookingStatus.PENDING &&
+  allowedStatuses.includes(status);
+
+    const cancelConfirmed =
+      booking.status === BookingStatus.CONFIRMED &&
+      status === BookingStatus.CANCELLED;
+
+    if (!allowed && !cancelConfirmed) {
+      throw new BadRequestException(
+        `Cannot change booking from ${booking.status} to ${status}.`,
+      );
+    }
+
+    if (status === BookingStatus.CONFIRMED) {
+      const conflict = await this.prisma.booking.findFirst({
+        where: {
+          id: { not: id },
+          spaceId: booking.spaceId,
+          date: booking.date,
+          status: BookingStatus.CONFIRMED,
+          startTime: { lt: booking.endTime },
+          endTime: { gt: booking.startTime },
+        },
+      });
+
+      if (conflict) {
+        throw new ConflictException(
+          "Another confirmed booking overlaps this time.",
+        );
+      }
+    }
+
+    return this.prisma.booking.update({
+      where: { id },
+      data: { status },
+      include: {
+        user: { select: { id: true, name: true, email: true } },
+        space: true,
+      },
     });
   }
 }
