@@ -1,3 +1,4 @@
+
 import {
   Controller,
   Get,
@@ -7,40 +8,51 @@ import {
   Patch,
   Delete,
   ParseIntPipe,
-} from '@nestjs/common';
-import { GenresService } from './genre.service';
-import { CreateGenreDto } from './dto/create-genre.dto';
-import { UpdateGenreDto } from './dto/update-genre.dto';
+  UseGuards,
+} from "@nestjs/common";
+import { AuthGuard } from "@nestjs/passport";
+import { Role } from "@prisma/client";
+import { GenresService } from "./genre.service";
+import { CreateGenreDto } from "./dto/create-genre.dto";
+import { UpdateGenreDto } from "./dto/update-genre.dto";
+import { Roles } from "../auth/roles.decorator";
+import { RolesGuard } from "../auth/roles.guard";
 
-@Controller('genres')
+@Controller("genres")
 export class GenresController {
   constructor(private readonly genresService: GenresService) {}
-
-  @Post()
-  create(@Body() dto: CreateGenreDto) {
-    return this.genresService.create(dto);
-  }
 
   @Get()
   findAll() {
     return this.genresService.findAll();
   }
 
-  @Get(':id')
-  findOne(@Param('id', ParseIntPipe) id: number) {
+  @Get(":id")
+  findOne(@Param("id", ParseIntPipe) id: number) {
     return this.genresService.findOne(id);
   }
 
-  @Patch(':id')
+  @Post()
+  @UseGuards(AuthGuard("jwt"), RolesGuard)
+  @Roles(Role.LIBRARIAN)
+  create(@Body() dto: CreateGenreDto) {
+    return this.genresService.create(dto);
+  }
+
+  @Patch(":id")
+  @UseGuards(AuthGuard("jwt"), RolesGuard)
+  @Roles(Role.LIBRARIAN)
   update(
-    @Param('id', ParseIntPipe) id: number,
+    @Param("id", ParseIntPipe) id: number,
     @Body() dto: UpdateGenreDto,
   ) {
     return this.genresService.update(id, dto);
   }
 
-  @Delete(':id')
-  remove(@Param('id', ParseIntPipe) id: number) {
+  @Delete(":id")
+  @UseGuards(AuthGuard("jwt"), RolesGuard)
+  @Roles(Role.LIBRARIAN)
+  remove(@Param("id", ParseIntPipe) id: number) {
     return this.genresService.remove(id);
   }
 }
