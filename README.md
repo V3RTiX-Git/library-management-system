@@ -2,79 +2,175 @@
 
 **Smart Digital Library & Study Space Management Platform**
 
-AtriumLib is a full-stack digital library platform that helps patrons discover books, manage personal reading lists, submit borrowing requests and reserve study spaces. Librarians can oversee circulation, inventory availability, borrowing requests and study-space reservations through an operations dashboard.
+**Discover knowledge. Find your space.**
 
-The project was developed as a capstone extension of the PLP Full Stack Development specialization and supports **UN Sustainable Development Goal 4: Quality Education** by improving access to learning resources and study facilities.
+AtriumLib is a full-stack digital library and study-space management platform that enables patrons to discover books, maintain personal reading lists, submit borrowing requests and reserve study spaces.
+
+Librarians can manage catalogue operations, monitor inventory availability, process borrowing requests, manage returns and overdue fines, and oversee study-space reservations through a dedicated operations dashboard.
+
+The project was developed as a capstone extension of the PLP Full Stack Development specialization. It supports **UN Sustainable Development Goal 4: Quality Education** by improving access to learning resources and organised study facilities.
+
+---
+
+## Live Application
+
+| Component   | Deployment                                                                         |
+| ----------- | ---------------------------------------------------------------------------------- |
+| Frontend    | [Open AtriumLib – Vercel](https://library-management-system-nine-bay.vercel.app/)  |
+| Backend API | [Open AtriumLib API – Render](https://library-management-system-zjrg.onrender.com) |
+| Source Code | [GitHub Repository](https://github.com/V3RTiX-Git/library-management-system)       |
+
+The frontend and backend are independently deployed. The application uses a hosted PostgreSQL database.
+
+**Note:** The backend may take some time to respond after inactivity because of free-tier hosting limitations.
+
+---
 
 ## Features
 
-### Patron experience
+### 1. Patron Experience
 
 - Browse a digital library catalogue.
-- Search by book title or author.
-- Filter by genre.
+- Search books by title or author.
+- Filter books by genre.
 - View book details, ISBN and copy availability.
-- Maintain a browser-persisted reading list.
+- Maintain a browser-persisted personal reading list.
 - Submit authenticated borrowing requests.
-- Reserve library study spaces.
-- Register and authenticate using JWT.
+- Reserve available library study spaces.
+- Register and authenticate using JWT-based authentication.
 
-### Librarian operations
+### 2. Librarian Operations
 
-- Role-protected librarian dashboard.
-- Catalogue and copy availability overview.
-- Pending borrowing request queue.
+- Access a role-protected librarian dashboard.
+- View catalogue and inventory availability.
+- Monitor pending borrowing requests.
 - Approve or reject borrowing requests.
 - Process checkout and return lifecycle transitions.
-- Calculate overdue fines on return.
+- Calculate overdue fines when borrowed items are returned.
 - View recorded overdue loans and fines.
 - Review and confirm study-space bookings.
 - Cancel eligible reservations.
 - Monitor operational activity through dashboard metrics.
 
-### Security and validation
+### 3. Security and Validation
 
 - Password hashing using bcrypt.
 - JWT bearer authentication.
-- Patron and librarian role separation.
-- DTO validation with NestJS ValidationPipe.
-- Protected inventory and circulation operations.
-- Librarian-only book and genre mutations.
-- Environment-based secrets and database configuration.
+- Separation of patron and librarian permissions.
+- DTO validation using NestJS ValidationPipe.
+- Protected borrowing and inventory operations.
+- Librarian-only catalogue and genre mutations.
+- Environment-based database and authentication configuration.
+
+---
+
+## Advanced Feature: Integrated Study-Space Reservation and Management
+
+AtriumLib extends beyond a conventional digital book catalogue by incorporating a study-space reservation system.
+
+Authenticated patrons can request study spaces by selecting a space, date and time slot. The backend checks existing pending and confirmed reservations to identify overlapping bookings and prevent conflicting reservations.
+
+Librarians can review submitted reservations and manage their status through the administrative dashboard.
+
+This feature integrates several parts of the application:
+
+- Frontend booking interface.
+- Authenticated booking requests.
+- Backend booking validation.
+- PostgreSQL persistence through Prisma.
+- Time-slot conflict detection.
+- Booking status management.
+- Librarian oversight.
+
+The feature demonstrates how the platform manages both educational resources and physical learning facilities within one application.
+
+### Additional circulation functionality
+
+The borrowing system also implements a borrowing lifecycle:
+
+`PENDING → APPROVED → BORROWED → RETURNED`
+
+Requests can also be rejected. Inventory availability is updated during the relevant circulation transitions, and overdue fines are calculated when applicable.
+
+---
+
+## UI/UX and Accessibility Considerations
+
+AtriumLib uses a consistent interface designed to make library resources and study-space functionality easy to navigate.
+
+### Responsive Design
+
+- CSS Grid and Flexbox are used to organise application layouts.
+- Page layouts are designed to adapt to different screen sizes.
+- Navigation and content areas provide access to the main application features.
+
+### Usability
+
+- Separate patron and librarian experiences provide role-appropriate functionality.
+- Catalogue search and genre filtering help users discover books.
+- Clear application navigation separates catalogue, reading-list and booking functionality.
+- Dashboard metrics and operational queues help librarians monitor application activity.
+- Form validation and API responses provide feedback during user interactions.
+
+### Accessibility Considerations
+
+- Interface text and controls should remain readable and distinguishable.
+- Forms should have clear labels and meaningful validation feedback.
+- Interactive controls should provide understandable actions.
+- Application navigation should remain consistent across pages.
+
+These are implementation considerations rather than a claim of formal WCAG accessibility certification or a completed accessibility audit.
+
+---
 
 ## Technology Stack
 
-| Layer              | Technologies                              |
-| ------------------ | ----------------------------------------- |
-| Frontend           | React, Vite, React Router                 |
-| Styling            | Responsive CSS, CSS Grid, Flexbox         |
-| Backend            | NestJS, TypeScript                        |
-| Database           | PostgreSQL                                |
-| ORM                | Prisma 7                                  |
-| PostgreSQL adapter | Prisma PostgreSQL adapter / node-postgres |
-| Authentication     | Passport JWT, bcrypt                      |
-| Validation         | class-validator, class-transformer        |
-| Testing            | Jest, Supertest                           |
-| Deployment         | Vercel, Render, Neon                      |
+| Layer               | Technologies                             |
+| ------------------- | ---------------------------------------- |
+| Frontend            | React, Vite, React Router                |
+| Styling             | CSS, CSS Grid, Flexbox                   |
+| Backend             | NestJS, TypeScript                       |
+| Database            | PostgreSQL                               |
+| ORM                 | Prisma 7                                 |
+| Database adapter    | Prisma PostgreSQL adapter, node-postgres |
+| Authentication      | Passport JWT, bcrypt                     |
+| Validation          | class-validator, class-transformer       |
+| Testing             | Jest, Supertest                          |
+| Frontend deployment | Vercel                                   |
+| Backend deployment  | Render                                   |
+| Database hosting    | Neon                                     |
+
+---
 
 ## Architecture
 
 ```text
-Patron / Librarian
-        |
-        v
-React + Vite SPA
-        |
-        | HTTPS / REST / JWT
-        v
-NestJS API
-        |
-        | Prisma ORM + PostgreSQL adapter
-        v
-PostgreSQL Database
+              Patron / Librarian
+                      |
+                      v
+                React + Vite
+                 Frontend
+                      |
+                 HTTPS / REST
+                 JWT Auth
+                      |
+                      v
+                 NestJS API
+                      |
+                Prisma ORM
+                PostgreSQL
+                  Adapter
+                      |
+                      v
+               PostgreSQL
+                  Database
 ```
 
-The frontend and backend are deployed independently. The frontend receives its API URL through `VITE_API_URL`. The backend receives its database connection and JWT secret through environment variables.
+The frontend and backend are deployed independently.
+
+The frontend receives its backend API URL through `VITE_API_URL`. The backend receives its database connection string, JWT configuration and permitted frontend origin through environment variables.
+
+---
 
 ## Repository Structure
 
@@ -111,41 +207,55 @@ library-management-system/
 ├── docs/
 │   ├── postman_collection.json
 │   └── screenshots/
+├── CONTRIBUTIONS.md
 ├── DEPLOYMENT.md
 └── README.md
 ```
 
+---
+
 ## Data Model
 
-- **User:** Patron or librarian account.
-- **Genre:** Categorisation for books.
-- **Book:** Catalogue entry with total and available copy counts.
-- **BorrowRequest:** Patron request, status, due date, return date and calculated fine.
-- **Space:** Bookable study space and capacity.
-- **Booking:** Patron reservation with date, start/end time and status.
+The application uses the following primary entities:
 
-### Borrowing lifecycle
+- **User:** Represents a patron or librarian account.
+- **Genre:** Categorises books.
+- **Book:** Stores catalogue information, including total and available copy counts.
+- **BorrowRequest:** Stores borrowing requests, status, due dates, return dates and calculated fines.
+- **Space:** Represents a bookable study space and its capacity.
+- **Booking:** Stores study-space reservations, dates, time slots and booking status.
 
-```text
-PENDING
-   |
-   +--> REJECTED
-   |
-   +--> APPROVED --> BORROWED --> RETURNED
-```
-
-Inventory is decremented when the request is approved and incremented when a borrowed item is returned.
-
-### Booking lifecycle
+### Borrowing Lifecycle
 
 ```text
-PENDING --> CONFIRMED
-    |          |
-    v          v
-CANCELLED   CANCELLED
+             PENDING
+             /     \
+            v       v
+        REJECTED  APPROVED
+                     |
+                     v
+                  BORROWED
+                     |
+                     v
+                  RETURNED
 ```
 
-Pending and confirmed bookings are considered when checking time-slot overlap.
+Inventory availability is updated during borrowing approval and return processing.
+
+### Booking Lifecycle
+
+```text
+PENDING ------> CONFIRMED
+   |                |
+   v                v
+CANCELLED       CANCELLED
+```
+
+Pending and confirmed bookings are considered during booking conflict checks.
+
+The backend prevents overlapping reservations for the same study space.
+
+---
 
 ## API Endpoints
 
@@ -187,7 +297,7 @@ Book listing supports search, genre filtering and pagination.
 | GET    | `/borrow-requests`            | Librarian     |
 | PATCH  | `/borrow-requests/:id/status` | Librarian     |
 
-### Study spaces and bookings
+### Study Spaces and Bookings
 
 | Method | Endpoint               | Access        |
 | ------ | ---------------------- | ------------- |
@@ -197,23 +307,34 @@ Book listing supports search, genre filtering and pagination.
 | GET    | `/bookings`            | Librarian     |
 | PATCH  | `/bookings/:id/status` | Librarian     |
 
+---
+
 ## Local Development
 
 ### Prerequisites
 
-- Node.js compatible with the project dependencies (Node 22 or 24 LTS recommended)
-- npm
-- PostgreSQL
-- Git
+- Node.js compatible with the project dependencies (Node 22 or 24 LTS recommended).
+- npm.
+- PostgreSQL.
+- Git.
 
-### Configure the API
+### Backend Setup
+
+Clone the repository:
+
+```bash
+git clone INSERT_GITHUB_REPOSITORY_URL
+cd library-management-system
+```
+
+Navigate to the API:
 
 ```bash
 cd api
 npm install
 ```
 
-Create `api/.env`:
+Create an `api/.env` file:
 
 ```env
 DATABASE_URL="your_postgresql_connection_string"
@@ -222,20 +343,27 @@ JWT_EXPIRES_IN="1d"
 CLIENT_URL="http://localhost:5173"
 ```
 
-Generate Prisma Client and apply migrations:
+Generate Prisma Client and prepare the database:
 
 ```bash
 npx prisma generate
 npx prisma migrate dev
 npm run db:seed
+```
+
+Start the backend:
+
+```bash
 npm run start:dev
 ```
 
-The API runs at `http://localhost:3000`.
+The API runs at:
 
-### Configure the frontend
+`http://localhost:3000`
 
-In a second terminal:
+### Frontend Setup
+
+Open a second terminal and navigate to the client:
 
 ```bash
 cd client
@@ -254,13 +382,17 @@ Start Vite:
 npm run dev
 ```
 
-The client runs at `http://localhost:5173`.
+The frontend runs at:
+
+`http://localhost:5173`
+
+---
 
 ## Librarian Account Setup
 
 Public registration creates patron accounts only.
 
-To promote a designated demonstration account, use an authorised database administrator and update its role:
+To promote a designated demonstration account, use an authorised database administrator:
 
 ```sql
 UPDATE "User"
@@ -268,58 +400,77 @@ SET role = 'LIBRARIAN'
 WHERE email = 'your-account@example.com';
 ```
 
-Log out and log back in so the newly issued JWT contains the librarian role.
+Log out and back in so that the newly issued JWT contains the librarian role.
 
-Do not expose librarian-role assignment through public registration.
+Librarian privileges must not be exposed through public registration.
 
-## Testing
+---
 
-Backend unit tests:
+## Testing and Quality Assurance
+
+The backend uses Jest for unit testing and Supertest for end-to-end API testing.
+
+### Unit Tests
+
+Run backend unit tests:
 
 ```bash
 cd api
 npm test -- --runInBand
 ```
 
-Backend E2E tests:
+The unit-testing component is intended to verify isolated application logic, including fine-calculation behaviour and relevant boundary conditions.
+
+### End-to-End Tests
+
+Run backend E2E tests:
 
 ```bash
 npm run test:e2e -- --runInBand
 ```
 
-Backend build:
+The API E2E suite includes tests for:
+
+- Root API response.
+- Book catalogue retrieval and pagination metadata.
+- Genre endpoint response.
+- Registration input validation and rejection of invalid data.
+
+The E2E tests use Supertest to exercise the NestJS application through HTTP requests.
+
+### Build and Lint Verification
+
+Backend:
 
 ```bash
+cd api
 npm run build
 ```
 
-Frontend build:
+Frontend:
 
 ```bash
 cd client
 npm run build
-```
-
-Frontend lint:
-
-```bash
 npm run lint
 ```
 
-Tests should cover fine calculation boundaries, invalid input, public API responses, DTO validation and critical authenticated workflows.
+The final submission should be evaluated against the actual test files in `api/src/` and `api/test/`.
+
+---
 
 ## Environment Variables
 
-### API
+### Backend
 
-| Variable         | Purpose                                     |
-| ---------------- | ------------------------------------------- |
-| `DATABASE_URL`   | PostgreSQL connection string                |
-| `JWT_SECRET`     | Secret used to sign and verify tokens       |
-| `JWT_EXPIRES_IN` | Token lifetime                              |
-| `CLIENT_URL`     | Allowed frontend origin(s), comma-separated |
+| Variable         | Purpose                               |
+| ---------------- | ------------------------------------- |
+| `DATABASE_URL`   | PostgreSQL connection string          |
+| `JWT_SECRET`     | Secret used to sign and verify tokens |
+| `JWT_EXPIRES_IN` | JWT token lifetime                    |
+| `CLIENT_URL`     | Permitted frontend origin(s)          |
 
-### Client
+### Frontend
 
 | Variable       | Purpose                    |
 | -------------- | -------------------------- |
@@ -327,32 +478,73 @@ Tests should cover fine calculation boundaries, invalid input, public API respon
 
 Never commit `.env` files, database credentials or JWT secrets.
 
+---
+
 ## Deployment
 
-- Frontend: Vercel static deployment.
-- Backend: Render web service.
-- PostgreSQL: Neon free tier.
+| Component   | Hosting |
+| ----------- | ------- |
+| Frontend    | Vercel  |
+| Backend API | Render  |
+| PostgreSQL  | Neon    |
 
-See [DEPLOYMENT.md](DEPLOYMENT.md) for full production setup and configuration.
+See [DEPLOYMENT.md](./DEPLOYMENT.md) for production deployment configuration, environment variables, deployment steps and verification.
+
+---
 
 ## Screenshots
 
-Add final screenshots to `docs/screenshots/`:
+The following screenshots demonstrate the main application interfaces.
 
-- `catalog.png`
-- `book-detail.png`
-- `reading-list.png`
-- `booking.png`
-- `librarian-dashboard.png`
+**Catalogue**
+
+![AtriumLib Catalogue](docs/screenshots/catalog.png)
+
+**Book Details**
+
+![AtriumLib Book Details](docs/screenshots/book-detail.png)
+
+**Reading List**
+
+![AtriumLib Reading List](docs/screenshots/reading-list.png)
+
+**Study-Space Booking**
+
+![AtriumLib Study-Space Booking](docs/screenshots/booking.png)
+
+**Librarian Dashboard**
+
+![AtriumLib Librarian Dashboard](docs/screenshots/librarian-dashboard.png)
+
+Replace any image paths above with the actual screenshot filenames in `docs/screenshots/`.
+
+---
 
 ## SDG Alignment
 
-AtriumLib aligns with **SDG 4: Quality Education** by supporting discovery and access to educational materials and facilitating organised use of learning spaces.
+AtriumLib supports **UN Sustainable Development Goal 4: Quality Education** by facilitating access to educational materials and organised learning spaces.
+
+The application brings book discovery, borrowing management and study-space reservations into a single platform.
+
+---
 
 ## Project Status
 
-This repository represents a graduate capstone demonstration application. Free hosting plans may sleep, impose quotas or experience cold starts. The deployment is intended for demonstration and educational evaluation rather than a high-availability production library service.
+AtriumLib is a graduate capstone demonstration application.
+
+The application is deployed for demonstration and educational evaluation. Free hosting plans may sleep, impose quotas or experience cold starts. It is not intended to represent a high-availability production library service.
+
+---
+
+## Project Documentation
+
+- [Contribution Statement](./CONTRIBUTIONS.md)
+- [Deployment Guide](./DEPLOYMENT.md)
+- [Testing Documentation](./TESTING.md)
+- [GitHub Repository](https://github.com/V3RTiX-Git/library-management-system)
+
+---
 
 ## Author
 
-Individual capstone project developed as part of the PLP Full Stack Development specialization.
+Individually developed Capstone Project as part of the PLP Full Stack Development specialization by Nsama Kabaso.
