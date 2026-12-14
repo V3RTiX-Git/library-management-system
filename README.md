@@ -498,23 +498,23 @@ The following screenshots demonstrate the main application interfaces.
 
 **Catalogue**
 
-![AtriumLib Catalogue](docs/screenshots/catalog.png)
+![AtriumLib Catalogue](docs\screenshots\BookCatalog.png)
 
 **Book Details**
 
-![AtriumLib Book Details](docs/screenshots/book-detail.png)
+![AtriumLib Book Details](docs\screenshots\BookDetails.png)
 
 **Reading List**
 
-![AtriumLib Reading List](docs/screenshots/reading-list.png)
+![AtriumLib Reading List](docs\screenshots\ReadingList.png)
 
 **Study-Space Booking**
 
-![AtriumLib Study-Space Booking](docs/screenshots/booking.png)
+![AtriumLib Study-Space Booking](docs/screenshots/Booking.png)
 
 **Librarian Dashboard**
 
-![AtriumLib Librarian Dashboard](docs/screenshots/librarian-dashboard.png)
+![AtriumLib Librarian Dashboard](docs\screenshots\LibrarianDashboard.png)
 
 Replace any image paths above with the actual screenshot filenames in `docs/screenshots/`.
 
